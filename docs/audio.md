@@ -1,3 +1,7 @@
+# Audio setup
+
+For **THX 7.1**, [set up your own Razer ID in the official THX app](../README.md#optional-thx-setup). Nari USB includes no shared account. The instructions below cover the independent Nari 7.1 mode.
+
 ## Nari 7.1 for games and media
 
 1. Connect the 3.5 mm plug to the Realtek jack. Begin with both the virtual output and Realtek at low volume. Micro-USB is only needed for headset controls.

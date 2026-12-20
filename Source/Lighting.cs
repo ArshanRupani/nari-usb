@@ -514,7 +514,7 @@ sealed class Lighting : Form {
             audioState.Text=issue??(live && auxOnly?"Nari 7.1 active. AUX bass affects vibration if haptics are on.":
                 live?"Nari 7.1 active on AUX. Minimize to keep playing.":
                 on?"Windows Sonic active on AUX. Select 7.1 in games that offer it.":
-                thx?"Routed to THX. Check processing in Open THX.":
+                thx?"Routed to THX. Use your own Razer ID in Open THX.":
                 plain?"Realtek stereo on AUX. Spatial sound is off.":
                 "Windows is using another output.");
         } catch(Exception) {
@@ -678,13 +678,39 @@ sealed class Lighting : Form {
             bassClock.Restart(); BassTick(null,EventArgs.Empty); bassTimer.Start();
         } catch(Exception) {StopBass(); AudioMessage("Could not play the bass test. Check Windows Sound.");}
     }
+    const string ThxNotice =
+        "Sign in with your own Razer ID in Razer's THX Spatial Audio app. You need your own license or eligible trial.\r\n\r\n"+
+        "Only enter passwords and activation codes in Razer's app. Nari USB never asks for them.";
+
+    // A routing choice is session-only. Only Razer can check the user's entitlement.
+    bool thxRouteConfirmed;
+    internal void ChooseThx(Func<string,DialogResult> ask, Action launch, Action route) {
+        if(!thxRouteConfirmed) {
+            var answer=ask(ThxNotice+"\r\n\r\nIs THX already set up?\r\n"+
+                "Yes switches playback to THX. No opens Razer's app for setup.");
+            if(answer==DialogResult.No) { launch(); return; }
+            if(answer!=DialogResult.Yes) return;
+            thxRouteConfirmed=true;
+        }
+        route();
+    }
+    void SelectThx(object sender,EventArgs e) {
+        ChooseThx(message=>MessageBox.Show(this,message,"THX Spatial Audio",
+            MessageBoxButtons.YesNoCancel,MessageBoxIcon.Information,MessageBoxDefaultButton.Button3),
+            LaunchThx,delegate {SwitchOutput(Spatial.Choice.Thx);});
+    }
     void OpenThx(object sender,EventArgs e) {
+        if(MessageBox.Show(this,ThxNotice+"\r\n\r\nOpen THX Spatial Audio now?",
+            "THX Spatial Audio",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)==DialogResult.OK)
+            LaunchThx();
+    }
+    void LaunchThx() {
         string exe=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
                                 @"Razer\RzAppEngine\rzappengine.exe");
         try {
             if(!File.Exists(exe)) throw new FileNotFoundException();
             Process.Start(new ProcessStartInfo(exe,"--url-params=apps=spatial-audio"){UseShellExecute=false});
-        } catch(Exception) {AudioMessage("Open THX Spatial Audio from the Windows Start menu.");}
+        } catch(Exception) {AudioMessage("Install THX Spatial Audio or open it from Start. Use your own Razer ID.");}
     }
     Lighting() {
 #if !SIMULATED_HEADSET
@@ -746,6 +772,7 @@ sealed class Lighting : Form {
         bassTip.SetToolTip(testHaptics,"Power on the Nari. Hold the earcups off your ears. Plays 3 seconds of bass through the current output.");
         bassTimer.Tick+=BassTick;
         var thx=ActionButton("Open THX",352,377,104,32,OpenThx);
+        bassTip.SetToolTip(thx,"Sign in with your own Razer ID in the official THX Spatial Audio app.");
         thx.BackColor=bg; thx.ForeColor=mint;
         strengthLabel=Caption("INTENSITY",24,424,87,12,muted,true);
         ReadLink(); ReadAuxLevel();
@@ -770,9 +797,9 @@ sealed class Lighting : Form {
         nari=ActionButton("Nari 7.1",120,457,112,38,delegate {SwitchOutput(Spatial.Choice.Nari);});
         bassTip.SetToolTip(nari,"Independent headphone surround. Keep Nari USB open or minimized. Requires VB-CABLE at 7.1, 48 kHz.");
         sonic=ActionButton("Sonic 7.1",238,457,108,38,delegate {SwitchOutput(Spatial.Choice.Sonic);});
-        surround=ActionButton("THX 7.1",352,457,104,38,delegate {SwitchOutput(Spatial.Choice.Thx);});
+        surround=ActionButton("THX 7.1",352,457,104,38,SelectThx);
         bassTip.SetToolTip(sonic,"Windows Sonic over AUX. Restored when Nari USB opens. Choose Stereo or THX to stop restoring it.");
-        bassTip.SetToolTip(surround,"Routes audio to the separate THX app. Requires its own activation.");
+        bassTip.SetToolTip(surround,"Use Open THX to sign in with your own Razer ID and activate THX before routing audio.");
         audioState=Caption("",24,502,320,13,muted); audioState.Height=41;
         testChannels=ActionButton("Test 7.1",352,501,104,34,TestChannels);
         testChannels.ForeColor=mint;

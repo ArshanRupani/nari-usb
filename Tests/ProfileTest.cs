@@ -43,6 +43,19 @@ class ProfileTest {
                 form.Opacity=0; form.ShowInTaskbar=false; form.Show();
                 var buttons=form.Controls.OfType<Button>();
                 var labels=form.Controls.OfType<Label>();
+                int launches=0,routes=0;
+                var controller=(Lighting)form;
+                Action launch=delegate {launches++;};
+                Action route=delegate {routes++;};
+                controller.ChooseThx(message=>{
+                    Check(message.Contains("your own Razer ID"),"THX directs users to their own account");
+                    return DialogResult.Cancel;
+                },launch,route);
+                Check(launches==0 && routes==0,"Cancel leaves playback alone");
+                controller.ChooseThx(message=>DialogResult.No,launch,route);
+                Check(launches==1 && routes==0,"THX setup only opens the vendor app");
+                controller.ChooseThx(message=>DialogResult.Yes,launch,route);
+                Check(launches==1 && routes==1,"Confirmed THX setup allows routing");
                 Wait(1200);Check(Headset.Writes==0 && Headset.Frames==0,"No lighting changes on first launch");
                 buttons.Single(b=>b.Text=="Static").PerformClick();
                 buttons.Single(b=>b.AccessibleName=="#0000FF").PerformClick();

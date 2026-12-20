@@ -32,15 +32,27 @@ The execution policy applies to that PowerShell process only. Omit `-Test` to bu
 3. For offline changes, use **Save for USB** and reconnect with the app running. A saved lighting preference can be applied on subsequent launches. A fresh install makes no automatic lighting or haptic setting changes.
 4. For audio, connect AUX and start at low volume. Standard stereo requires no extra software. For virtual surround, follow the [Nari 7.1 setup](docs/audio.md#setup-on-another-computer) before selecting **Nari 7.1**. This switches the Windows playback default to a virtual device. If playback goes silent, select the Realtek output in Windows Sound.
 
-### Compatibility and limitations
+## Optional THX setup
+
+**Use your own Razer ID and your own THX Spatial Audio license or eligible trial.** No account, key or subscription is included. The independent **Nari 7.1** mode works without a THX account.
+
+1. Install [THX Spatial Audio from Razer](https://www.razer.com/thx-spatial-audio) separately.
+2. Select **Open THX**. Sign in and complete any activation in Razer's app. On a shared PC, make sure the account shown there is yours.
+3. Return to Nari USB and select **THX 7.1**. Choose **Yes** if setup is complete, **No** to open Razer's app or **Cancel** to leave playback unchanged.
+
+Nari USB switches the Windows audio output. It cannot check your subscription. It never requests, reads or stores your Razer password, activation code or session tokens. A routed output alone does not confirm that THX processing is active.
+
+## Compatibility and limitations
 
 - USB settings target the Nari Ultimate cable interface `1532:051B` with client firmware `0106`. Other firmware stays in preview mode if verification fails. The optional **Use receiver** control for an original `1532:051A` receiver is experimental.
 - HyperSense intensity readback confirms the value stored by the headset. Vibration strength over AUX can feel the same at different hardware settings. **Bass linked** and **AUX Bass** also change audible bass.
 - Audio routing targets English Windows endpoint names and a single supported Realtek output. A two-ring stereo cable has no microphone conductor.
 - Nari 7.1 uses a separate installation of [VB-CABLE](https://vb-audio.com/Cable/). The [audio guide](docs/audio.md) explains eight-channel setup, tuning, EQ sources and recovery. The renderer processes playback locally in memory. It does not record the microphone or send audio to a server.
-- THX integration requires an existing authorized installation. The Windows Sonic switch optionally uses the [NirSoft helper](THIRD_PARTY.md) in `out\Spatial\svcl.exe`. The build accepts only the exact x64 file identified in `Source/Spatial.cs`. You can also change spatial sound through Windows.
+- The Windows Sonic switch optionally uses the [NirSoft helper](THIRD_PARTY.md) in `out\Spatial\svcl.exe`. The build accepts only the exact x64 file identified in `Source/Spatial.cs`. You can also change spatial sound through Windows.
 
 ## Development
+
+No API keys or account credentials are required to build this project. Keep secrets, account exports and activation codes out of commits, screenshots and issue reports.
 
 The test suite checks input validation, channel isolation, binaural rendering, bass response and EQ. It also tests lighting and haptics with a simulated headset. `Tests/CheckBridge.cs` is a separate manual integration test for a configured playback device. The build script never runs it.
 
