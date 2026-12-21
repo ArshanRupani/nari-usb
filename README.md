@@ -2,9 +2,37 @@
 
 Control a **Razer Nari Ultimate** from Windows without the original wireless dongle. Plug in Micro-USB to change the earcup lights and HyperSense settings. Use a separate 3.5 mm AUX cable for sound.
 
-This is an unofficial Windows x64 project. It cannot create a wireless link, add the headset to Synapse or activate THX.
+## Download and run on Windows
+
+**[Download Nari USB source code (ZIP)](https://github.com/ArshanRupani/nari-usb/archive/refs/heads/main.zip)** · You can also select **Code → Download ZIP** above the file list.
+
+The GitHub ZIP contains the source code. Follow the steps below to create `NariUSB.exe` on your PC. If you already have `NariUSB.exe`, double-click it and skip to [First use](#first-use).
+
+You'll need **64-bit Windows**, **.NET Framework 4.8** and **Windows PowerShell**. You can build the app without Git, Visual Studio or a connected headset.
+
+1. **Extract the ZIP.** In File Explorer, right-click `nari-usb-main.zip` and select **Extract All**.
+2. **Find the build script.** Open the extracted `nari-usb-main` folder. If you see another folder with the same name, open it too. You should see `build.ps1` and the `Source` folder together.
+3. **Open PowerShell in that folder.** Click the File Explorer address bar, type `powershell` and press **Enter**.
+4. **Build the app.** Paste this command into PowerShell and press **Enter**.
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1
+   ```
+
+5. **Launch Nari USB.** When you see `Built out\NariUSB.exe`, return to File Explorer, open the new `out` folder and double-click **NariUSB.exe**. Next time, just open that file.
+
+<details>
+<summary>Having trouble building the app?</summary>
+
+- **You only see `build` or `NariUSB`** — File Explorer may hide the `.ps1` and `.exe` endings. Turn on **File name extensions** in the **View** menu.
+- **PowerShell can't find `build.ps1`** — Check that you extracted the ZIP and opened PowerShell in the folder containing both `build.ps1` and `Source`.
+- **PowerShell says the script is not digitally signed** — Review [the build script](build.ps1) and confirm you trust its source. Then right-click the extracted `build.ps1`, choose **Properties**, select **Unblock** if available, click **OK** and repeat step 4. See [Microsoft's guidance on downloaded scripts](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/unblock-file?view=powershell-5.1).
+
+</details>
 
 ## What works with each cable
+
+Nari USB is an unofficial project. It cannot create a wireless link, add the headset to Synapse or activate THX.
 
 | Feature | With Micro-USB data | With AUX alone |
 | --- | --- | --- |
@@ -13,17 +41,6 @@ This is an unofficial Windows x64 project. It cannot create a wireless link, add
 | HyperSense | Toggle the motors and set hardware intensity | With the headset powered on, adjust the bass driving the motors through Nari 7.1. |
 | Audio | Use AUX for playback | Stereo or optional Nari 7.1 with the app running |
 | Microphone | Use an appropriate analog headset cable | Requires a four-contact cable and a compatible headset jack recognized by Windows |
-
-## Build
-
-Use Windows x64 with .NET Framework 4.8 and Windows PowerShell. Clone this repository and run the following from its root. No driver, package download or headset is needed to compile.
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Test
-.\out\NariUSB.exe
-```
-
-The execution policy applies to that PowerShell process only. Omit `-Test` to build just the app. Run Nari USB as a standard Windows user. Keep `LICENSE` and `THIRD_PARTY.md` with any distributed build.
 
 ## First use
 
@@ -51,6 +68,14 @@ Nari USB switches the Windows audio output. It cannot check your subscription. I
 - The Windows Sonic switch optionally uses the [NirSoft helper](THIRD_PARTY.md) in `out\Spatial\svcl.exe`. The build accepts only the exact x64 file identified in `Source/Spatial.cs`. You can also change spatial sound through Windows.
 
 ## Development
+
+To build and run the automated tests, open Windows PowerShell in the folder containing `build.ps1` and run the following command.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Test
+```
+
+The execution policy applies only to that PowerShell process. Run Nari USB as a standard Windows user. Keep `LICENSE` and `THIRD_PARTY.md` with any distributed build.
 
 No API keys or account credentials are required to build this project. Keep secrets, account exports and activation codes out of commits, screenshots and issue reports.
 
